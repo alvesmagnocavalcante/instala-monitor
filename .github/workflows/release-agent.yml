@@ -9,7 +9,7 @@ on:
     tags:
       - agent-v*.*.*
 
-# Permissão mínima necessária: escrever em "contents" para criar a Release.
+# Permissão mínima necessária: escrever em "contents" para criar Release.
 permissions:
   contents: write
 
