@@ -1,0 +1,730 @@
+/* Identidade visual Carmel Hotéis: areia e café como base, terracota como acento.
+   Tema claro (areia) e escuro (café), escolhido por data-theme no <html>. */
+
+/* ---------- Variáveis do tema claro (padrão) ----------
+   Todas as cores e medidas ficam aqui. O resto do arquivo só usa var(--nome), então trocar
+   de tema é só trocar o valor das variáveis. */
+:root {
+  /* Fundos: página (--bg), cartões e painéis (--card), campos de formulário (--field). */
+  --bg: #e8e7e1;
+  --card: #f4f2ed;
+  --field: #e8e7e1;
+  /* Linhas: divisórias e bordas suaves (--line) e bordas de controles clicáveis, mais fortes (--control-line). */
+  --line: #dbd4ca;
+  --control-line: #9f9385;
+  /* Textos, do mais forte ao mais discreto: títulos/valores (--ink), corpo (--ink-soft), apoio (--muted).
+     --accent-text é o terracota para texto (mais escuro que --accent, para ter contraste suficiente). */
+  --ink: #4c3427;
+  --ink-soft: #5a4638;
+  --muted: #6b5a4d;
+  --accent: #b14d1d;
+  --accent-text: #9a3f15;
+  /* Estados: verde-azulado para online, terracota para offline/alerta. */
+  --online: #1f6864;
+  --offline: #9a3f15;
+  /* Linha selecionada e passagem do mouse (translúcidos, para funcionar sobre qualquer fundo). */
+  --selected: rgba(231, 208, 167, 0.5);
+  --hover: rgba(76, 52, 39, 0.05);
+  /* Botão principal, texto sobre ele e fundo escurecido atrás do diálogo. */
+  --primary: #b14d1d;
+  --primary-hover: #9a3f15;
+  --on-primary: #f4f2ed;
+  --overlay: rgba(76, 52, 39, 0.55);
+  /* Cores de cada série dos gráficos (o app.js lê estas variáveis para pintar o Chart.js). */
+  --chart-cpu: #b14d1d;
+  --chart-memory: #1f6864;
+  --chart-disk: #ae894c;
+  --chart-net-in: #36908e;
+  --chart-net-out: #6d3914;
+  /* Arredondamento dos cantos: cartões (--radius) e itens internos menores (--radius-sm). */
+  --radius: 14px;
+  --radius-sm: 10px;
+  /* Fonte única para o painel e o modo apresentação. */
+  --font: "Roboto", Arial, sans-serif;
+  /* Avisa o navegador do tema, para que barras de rolagem e campos nativos acompanhem. */
+  color-scheme: light;
+  font-family: var(--font);
+}
+
+/* ---------- Tema escuro (café) ----------
+   Mesmas variáveis com novos valores; vale quando o <html> tem data-theme="dark" (definido no topo
+   do index.html e por setTheme no app.js). Aqui o acento vira areia clara, que contrasta com o fundo escuro. */
+:root[data-theme="dark"] {
+  --bg: #2e2019;
+  --card: #3b2b21;
+  --field: #2e2019;
+  --line: #594535;
+  --control-line: #826e5d;
+  --ink: #e8e7e1;
+  --ink-soft: #dbd4ca;
+  --muted: #c9bfb3;
+  --accent: #e7d0a7;
+  --accent-text: #e7d0a7;
+  --online: #8fd6cf;
+  --offline: #f2a981;
+  --selected: rgba(231, 208, 167, 0.16);
+  --hover: rgba(232, 231, 225, 0.06);
+  --primary: #e7d0a7;
+  --primary-hover: #f0dfbf;
+  --on-primary: #4c3427;
+  --overlay: rgba(14, 9, 6, 0.72);
+  --chart-cpu: #e0804d;
+  --chart-memory: #5fb3b0;
+  --chart-disk: #e7d0a7;
+  --chart-net-in: #8fd6cf;
+  --chart-net-out: #ae894c;
+  color-scheme: dark;
+}
+
+/* ---------- Base e tipografia ---------- */
+/* border-box: largura e altura já incluem borda e espaçamento interno, o que simplifica as medidas. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  color: var(--ink-soft);
+  background: var(--bg);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Botões e campos herdam a fonte da página (por padrão o navegador usa a dele). */
+button, select, input, textarea { font: inherit; }
+h1, h2, p { margin: 0; }
+h1, h2 { color: var(--ink); font-weight: 300; text-transform: uppercase; }
+h1 { font-size: 20px; letter-spacing: 3px; line-height: 1.15; }
+h2 { font-size: 19px; letter-spacing: 3px; line-height: 1.2; }
+
+.eyebrow {
+  margin-bottom: 4px;
+  color: var(--accent-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* Texto só para leitores de tela: fica invisível, mas continua acessível (rótulos de campos sem texto visível). */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* Contorno visível ao navegar pelo teclado (Tab), só quando necessário. */
+:is(select, input, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Troca de tema suave: a classe só existe durante a troca (ver setTheme em app.js).
+   O !important é necessário porque as regras de cada componente já definem suas próprias transições;
+   como a classe é removida logo depois, não atrapalha o uso normal. */
+@keyframes fade-in { from { opacity: 0; } }
+html.theme-fading, html.theme-fading *, html.theme-fading *::before, html.theme-fading *::after {
+  transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease,
+    fill 350ms ease, stroke 350ms ease, box-shadow 350ms ease !important;
+}
+/* O logo troca entre duas imagens (claro/escuro), então aparece com fade em vez de transição de cor. */
+html.theme-fading .logo { animation: fade-in 350ms ease; }
+
+/* ---------- Estrutura ---------- */
+/* Coluna central com largura máxima de 1600px, para não esticar demais em monitores grandes. */
+.app { width: min(1600px, 100%); margin: 0 auto; padding: 0 48px 40px; }
+
+.topbar { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: flex; align-items: center; gap: 22px; }
+/* Duas versões do logo no HTML; o tema decide qual aparece (a negativa, clara, só no tema escuro). */
+.logo { display: block; width: 116px; height: 40px; object-fit: contain; }
+.logo-dark { display: none; }
+:root[data-theme="dark"] .logo-light { display: none; }
+:root[data-theme="dark"] .logo-dark { display: block; }
+.brand-divider { width: 1px; height: 34px; background: var(--line); }
+
+/* Botão redondo de tema: mostra a lua no tema claro e o sol no escuro (indica para onde vai trocar). */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--control-line); }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+/* Layout em grade: uma coluna; com o histórico aberto (.has-details) ganha uma segunda coluna lateral.
+   minmax(0, 1fr) deixa a coluna encolher, evitando que a tabela estoure a largura. */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.layout.has-details { grid-template-columns: minmax(0, 1fr) minmax(400px, 32%); }
+.primary { min-width: 0; }
+
+/* ---------- Resumo ---------- */
+/* Três cartões de números grandes (máquinas, online, offline), lado a lado. */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat {
+  display: grid;
+  gap: 4px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.stat-label { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; }
+.stat strong { color: var(--ink); font-family: var(--font); font-size: 52px; font-weight: 500; line-height: 1; font-variant-numeric: lining-nums; }
+.stat { text-align: center; }
+.stat-row { display: flex; align-items: baseline; justify-content: center; gap: 14px; margin-top: 4px; }
+.stat small { color: var(--muted); font-size: 14px; }
+.stat-online strong { color: var(--online); }
+.stat-offline strong { color: var(--offline); }
+
+/* ---------- Painel de hosts ---------- */
+/* Cartão que contém título, filtros, tabela e paginação. */
+.panel { padding: 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.panel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.panel-controls { display: flex; align-items: center; gap: 14px; }
+.updated-at { color: var(--muted); font-size: 12px; }
+.updated-at.error { color: var(--offline); font-weight: 600; }
+
+/* Campos em formato de pílula (seletor, busca e campos do diálogo) com o mesmo visual. */
+.select-field select, .search-field input, .edit-dialog input, .edit-dialog select, .edit-dialog textarea {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+}
+.select-field select { min-width: 150px; height: 38px; padding: 0 34px 0 16px; }
+.select-field select:hover, .search-field input:hover { border-color: var(--control-line); }
+
+/* Barra de busca e filtros de status (chips). A lupa fica posicionada sobre o campo, à esquerda. */
+.toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.search-field { position: relative; flex: 1; display: block; color: var(--muted); }
+.search-field svg { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); pointer-events: none; }
+.search-field input { width: 100%; height: 40px; padding: 0 16px 0 40px; }
+.search-field input::placeholder { color: var(--muted); opacity: 0.85; }
+
+.chips { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); }
+.chip { padding: 6px 14px; color: var(--ink-soft); font-size: 13px; font-weight: 600; border: 0; border-radius: 999px; background: transparent; cursor: pointer; }
+.chip:hover { background: var(--hover); }
+.chip.active { color: var(--on-primary); background: var(--primary); }
+
+/* ---------- Tabela (desktop) ---------- */
+/* table-layout: fixed faz as colunas obedecerem as larguras definidas abaixo, em vez de se ajustarem ao conteúdo. */
+.host-table-wrap { overflow-x: auto; }
+.host-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.host-table th {
+  padding: 10px 14px;
+  color: var(--muted);
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.host-table td { padding: 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+/* Larguras proporcionais: as colunas dividem a tabela de forma equilibrada em qualquer tela.
+   max(10%, 136px) = porcentagem, mas nunca menos que o mínimo em pixels para o conteúdo caber. */
+.host-table .col-host { width: 21%; }
+.host-table .col-status { width: max(10%, 136px); }
+.host-table .col-metric { width: 12%; }
+.host-table .col-net { width: max(10%, 118px); }
+.host-table .col-uptime { width: max(8%, 92px); }
+.host-table .col-last { width: max(9%, 150px); }
+.host-table tbody tr { cursor: pointer; transition: background 120ms ease; }
+.host-table tbody tr:hover { background: var(--hover); }
+.host-table tbody tr.selected { background: var(--selected); }
+.host-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Alerta (offline, disco cheio, memória alta): pulso suave no card do host.
+   --alert-base é a cor de fundo "normal" da linha, para o pulso se misturar a ela (no celular muda, ver abaixo). */
+.host-table tbody tr { --alert-base: transparent; }
+@keyframes alert-pulse {
+  0%, 100% { background-color: color-mix(in srgb, var(--offline) 3%, var(--alert-base)); }
+  50% { background-color: color-mix(in srgb, var(--offline) 20%, var(--alert-base)); }
+}
+.host-table tbody tr.alert { animation: alert-pulse 2s ease-in-out infinite; }
+/* Linha selecionada não pulsa, para o destaque da seleção continuar estável. */
+.host-table tbody tr.alert.selected { animation: none; }
+/* Acessibilidade: quem pediu menos movimento no sistema recebe um tom fixo em vez do pulso. */
+@media (prefers-reduced-motion: reduce) {
+  .host-table tbody tr.alert { animation: none; background-color: color-mix(in srgb, var(--offline) 12%, var(--alert-base)); }
+  .tv-tile.alert { animation: none; }
+}
+
+/* Linha de título de grupo dentro da tabela: sem fundo e sem cursor de clique (não é um host). */
+.host-table tbody .group-header,
+.host-table tbody .group-header:hover { background: transparent; cursor: default; }
+.host-table tbody .group-header td { padding: 22px 14px 8px; border-bottom: 0; }
+.group-header-content { display: flex; align-items: center; gap: 10px; }
+.group-header-content strong { color: var(--accent-text); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; }
+.group-header-content span { padding: 1px 9px; color: var(--muted); font-size: 11px; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; }
+.host-table tbody .group-header:first-child td { padding-top: 8px; }
+
+/* Nome do host (botão invisível, ocupa a célula toda) e métricas com barrinha de uso. */
+.host-name-button { display: block; width: 100%; padding: 0; color: var(--ink); text-align: left; border: 0; background: transparent; cursor: pointer; }
+.host-name-button strong { display: block; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.host-name-button span { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+
+.metric { display: grid; gap: 6px; max-width: 150px; }
+.metric-value { color: var(--ink); font-family: var(--font); font-size: 22px; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.meter { height: 4px; overflow: hidden; border-radius: 999px; background: var(--line); }
+.meter span { display: block; height: 100%; border-radius: inherit; background: var(--ink-soft); }
+/* A barra fica na cor de alerta quando o uso é alto (classe "high", definida pelo app.js). */
+.meter.high span { background: var(--offline); }
+
+/* Rede: linhas de download (↓) e upload (↑), com cores iguais às das séries do gráfico. */
+.net { display: grid; gap: 3px; color: var(--ink); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.net-line b { display: inline-block; width: 14px; font-weight: 700; }
+.net-in { color: var(--chart-net-in); }
+.net-out { color: var(--chart-net-out); }
+/* No tema escuro o marrom do upload quase some no fundo; usa o tom areia. */
+:root[data-theme="dark"] .net-out { color: var(--chart-disk); }
+.status-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.last-contact { color: var(--muted); white-space: nowrap; }
+.uptime { color: var(--ink-soft); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Botões pequenos de ação (Editar/Excluir host); "danger" fica vermelho-terracota ao passar o mouse. */
+.icon-button { padding: 6px 12px; color: var(--ink-soft); font-size: 12px; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; background: transparent; cursor: pointer; }
+.icon-button:hover { color: var(--ink); border-color: var(--control-line); }
+.host-actions { display: flex; gap: 8px; margin-top: 14px; }
+.host-actions .icon-button { flex: 1; padding: 9px 12px; font-size: 13px; }
+.icon-button.danger:hover { color: var(--offline); border-color: var(--offline); }
+
+/* Selo de status (Online/Offline/aviso): fundo é a própria cor a 14%, com uma bolinha na frente. */
+.badge { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; border-radius: 999px; }
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.online { color: var(--online); background: color-mix(in srgb, var(--online) 14%, transparent); }
+.badge.warn { padding: 3px 9px; color: var(--accent-text); border: 1px solid currentColor; font-size: 10px; letter-spacing: 1px; }
+.badge.offline { color: var(--offline); background: color-mix(in srgb, var(--offline) 14%, transparent); }
+
+/* Selos dos dispositivos: "No ar" reaproveita o verde do online, "Fora do ar" a cor de offline e
+   "Sem leitura" é neutro (cinza-café), pois ainda não se sabe se está bem ou mal. */
+.badge.up { color: var(--online); background: color-mix(in srgb, var(--online) 14%, transparent); }
+.badge.down { color: var(--offline); background: color-mix(in srgb, var(--offline) 14%, transparent); }
+.badge.unknown { color: var(--muted); background: color-mix(in srgb, var(--muted) 14%, transparent); }
+
+/* Botões de ordenação do cabeçalho: setinha ↕ neutra; a coluna ativa mostra ↑ (crescente) ou ↓ (decrescente). */
+.sort-button { position: relative; padding: 0 14px 0 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; border: 0; background: transparent; cursor: pointer; }
+.sort-button::after { content: "↕"; position: absolute; right: 0; opacity: 0.5; }
+.sort-button.active { color: var(--ink); }
+.sort-button.active::after { content: "↑"; color: var(--accent-text); opacity: 1; }
+.sort-button.active.desc::after { content: "↓"; }
+
+/* Com o histórico aberto a tabela cede espaço: a coluna menos importante fica com largura zero
+   (e não display:none, para o colspan dos grupos continuar valendo). Só em telas largas;
+   abaixo de 1100px o histórico vira folha por cima e a tabela mantém todas as colunas. */
+@media (min-width: 1101px) {
+  .layout.has-details .host-table .col-last,
+  .layout.has-details .host-table .col-uptime,
+  .layout.has-details .host-table td.c-last,
+  .layout.has-details .host-table td.c-uptime { width: 0; padding: 0; overflow: hidden; font-size: 0; }
+  .layout.has-details .host-table .col-last button,
+  .layout.has-details .host-table .col-uptime button { display: none; }
+  .layout.has-details .host-table .col-host { width: 30%; }
+  .layout.has-details .host-table .col-status { width: 132px; }
+  .layout.has-details .host-table .col-net { width: 106px; }
+  .layout.has-details .host-table th { padding-inline: 8px; letter-spacing: 1px; }
+  .layout.has-details .host-table td { padding-inline: 8px; }
+}
+
+/* ---------- Abas (Máquinas / Dispositivos) ---------- */
+.view-tabs { display: flex; gap: 8px; margin-left: auto; margin-right: 12px; }
+/* Cada visão esconde o que é da outra. Na de dispositivos não há resumo de máquinas, tabela de hosts
+   nem painel de histórico (a grade volta a uma coluna e o painel de dispositivos não leva espaço extra em cima). */
+.app[data-view="hosts"] .device-panel,
+.app[data-view="hosts"] .device-stats { display: none; }
+.app[data-view="devices"] .stats:not(.device-stats),
+.app[data-view="devices"] .hosts-panel,
+.app[data-view="devices"] .details { display: none; }
+.app[data-view="devices"] .layout.has-details { grid-template-columns: minmax(0, 1fr); }
+.app[data-view="devices"] .panel + .device-panel { margin-top: 0; }
+
+/* ---------- Painel de dispositivos ---------- */
+/* Segundo painel dentro da coluna principal: o espaço de cima separa-o do painel de hosts. */
+.panel + .device-panel { margin-top: 24px; }
+/* Resumo "N no ar · M fora do ar · K sem leitura" ao lado do botão de adicionar. */
+.device-controls { flex-wrap: wrap; justify-content: flex-end; }
+.device-summary { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.device-add { padding: 8px 16px; font-size: 13px; }
+/* Larguras das colunas (a tabela usa table-layout: fixed, herdado de .host-table). A coluna do
+   dispositivo leva a maior parte, pois traz nome e a linha "tipo · grupo · endereço". */
+.device-table .col-dev { width: 36%; }
+.device-table .col-dstatus { width: max(13%, 130px); }
+.device-table .col-dresp { width: max(11%, 96px); }
+.device-table .col-dsince { width: max(17%, 150px); }
+/* Valores simples (resposta, desde, servidor): texto discreto, números alinhados em colunas. */
+.device-value { color: var(--ink-soft); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* Filtros da lista: com quatro controles a linha pode quebrar em duas em telas médias. A regra [hidden]
+   é necessária porque .toolbar define display:flex, que venceria o atributo hidden. */
+.device-toolbar { flex-wrap: wrap; }
+.device-toolbar[hidden] { display: none; }
+.device-toolbar .search-field { min-width: 220px; }
+/* Cabeçalho de cada bloco da lista (grupo · tipo, com "N de M no ar"). */
+/* Mesmo destaque dos grupos em Máquinas (.group-header): título na cor de acento com espaçamento largo e
+   contador em pílula. Fica .has-down (terracota) quando algum do bloco está fora do ar. */
+.host-table tbody .device-group-row,
+.host-table tbody .device-group-row:hover { background: transparent; cursor: default; }
+.host-table tbody .device-group-row td { padding: 22px 14px 8px; border-bottom: 0; }
+.host-table tbody .device-group-row:first-child td { padding-top: 8px; }
+.device-group-row td > strong { color: var(--accent-text); font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; }
+.device-group-row td > span { margin-left: 10px; padding: 1px 9px; color: var(--muted); font-family: var(--font); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--line); border-radius: 999px; }
+.device-group-row td > span.has-down { color: var(--offline); border-color: var(--offline); }
+/* No estado vazio o aviso é só uma linha, então precisa de menos folga que o da lista de hosts. */
+.device-empty { padding: 28px 20px; }
+
+/* Paginação (Anterior/Próxima) e mensagem de lista vazia. */
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; color: var(--muted); font-size: 12px; }
+.pagination div { display: flex; align-items: center; gap: 12px; }
+.pagination button { padding: 7px 14px; color: var(--ink); font-weight: 600; border: 1px solid var(--line); border-radius: 999px; background: transparent; cursor: pointer; }
+.pagination button:hover:not(:disabled) { border-color: var(--control-line); }
+.pagination button:disabled { cursor: not-allowed; opacity: 0.4; }
+
+.empty-state { padding: 48px 20px; text-align: center; color: var(--muted); }
+.empty-state strong, .empty-state span { display: block; }
+.empty-state strong { margin-bottom: 6px; color: var(--ink); }
+
+/* ---------- Histórico (painel lateral) ---------- */
+/* sticky: o painel acompanha a rolagem da página; max-height + overflow-y deixam rolar só dentro dele. */
+.details {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+/* Garante que o atributo hidden esconda o painel, já que acima ele recebe sua própria regra de display. */
+.details[hidden] { display: none; }
+/* Entra deslizando e sai da mesma forma (a classe closing vem de setDetailsOpen em app.js).
+   details-* é o deslize lateral (desktop); sheet-* sobe de baixo (folha no celular). */
+@keyframes details-in { from { opacity: 0; transform: translateX(28px); } }
+@keyframes details-out { to { opacity: 0; transform: translateX(28px); } }
+@keyframes sheet-in { from { opacity: 0; transform: translateY(32px); } }
+@keyframes sheet-out { to { opacity: 0; transform: translateY(32px); } }
+.details { animation: details-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+.details.closing { animation: details-out 180ms ease forwards; }
+/* Cabeçalho do painel, botão de fechar e seletor de período. */
+.details-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.details-host { margin-top: 6px; color: var(--muted); font-size: 12px; }
+.close-button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; background: transparent; cursor: pointer; }
+.close-button:hover { color: var(--ink); border-color: var(--control-line); }
+.period-field { display: block; margin-bottom: 16px; }
+.field-label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
+.period-field select { width: 100%; }
+
+/* Ficha do host: grade de 2 colunas de "fatos" (rótulo + valor); .wide ocupa a linha inteira. Inclui lista de discos. */
+.host-card { margin-bottom: 16px; }
+.fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.fact { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--field); }
+.fact.wide { grid-column: 1 / -1; }
+.fact-label { color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
+.fact-value { color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.observation-fact .fact-value { white-space: pre-wrap; }
+.fact-sub { color: var(--muted); font-size: 12px; }
+.fact .meter { margin-top: 4px; }
+.volume-list { display: grid; gap: 12px; margin-top: 6px; }
+.volume-row { display: grid; gap: 6px; }
+.volume-head { display: flex; justify-content: space-between; gap: 12px; color: var(--ink); font-size: 13px; }
+.volume-head span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.hint { margin-top: 12px; color: var(--muted); font-size: 12px; }
+/* Cartões dos gráficos; a bolinha colorida de cada título repete a cor da série. */
+.chart-stack { display: grid; gap: 12px; }
+.chart-card { min-width: 0; padding: 14px 16px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--field); }
+.chart-title { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--ink); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; }
+.chart-title small { margin-left: auto; color: var(--muted); font-weight: 500; letter-spacing: 1px; text-transform: none; }
+.metric-dot { width: 8px; height: 8px; border-radius: 50%; }
+.metric-dot.cpu { background: var(--chart-cpu); }
+.metric-dot.memory { background: var(--chart-memory); }
+.metric-dot.disk { background: var(--chart-disk); }
+.metric-dot.network { background: var(--chart-net-in); }
+/* Altura fixa e position: relative, exigidos pelo Chart.js para dimensionar o gráfico dentro da caixa. */
+.chart-wrap { position: relative; height: 170px; }
+/* Enquanto o histórico não chega, os gráficos mostram um brilho passando (shimmer): um degradê
+   com o dobro da largura que desliza da direita para a esquerda; pointer-events: none não atrapalha o mouse. */
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.details.loading .chart-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--ink) 9%, transparent) 50%, transparent 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+  pointer-events: none;
+}
+
+/* ---------- Diálogo e botões ---------- */
+/* Janela de edição do host (elemento <dialog> nativo); ::backdrop é o fundo escurecido atrás dela. */
+.edit-dialog { width: min(460px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; padding: 0; color: var(--ink-soft); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.edit-dialog::backdrop { background: var(--overlay); }
+.edit-dialog form { display: grid; gap: 20px; padding: 24px; }
+.dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; }
+.edit-dialog label { display: grid; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.edit-dialog input { height: 42px; padding: 0 16px; }
+.edit-dialog textarea { min-height: 96px; padding: 12px 16px; border-radius: var(--radius-sm); resize: vertical; font: inherit; }
+.edit-dialog label small { font-size: 11px; font-weight: 400; }
+/* Seletores do diálogo de dispositivo: mesma altura dos campos de texto, com folga à direita para a seta. */
+.edit-dialog select { height: 42px; padding: 0 34px 0 16px; }
+/* Campos herdam o negrito dos rótulos (600); o texto digitado fica no peso normal. */
+.edit-dialog input, .edit-dialog select, .edit-dialog textarea { font-weight: 400; }
+.edit-dialog select:hover, .edit-dialog input:hover, .edit-dialog textarea:hover { border-color: var(--control-line); }
+/* O display: grid do rótulo anularia o atributo hidden; sem esta regra o campo Porta nunca sumiria. */
+.edit-dialog label[hidden] { display: none; }
+/* Linha de dois campos lado a lado (Verificação e Porta). Com a Porta escondida, a Verificação ocupa a linha toda. */
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.field-row:has(> label[hidden]) { grid-template-columns: minmax(0, 1fr); }
+/* Botão Excluir do diálogo de dispositivo: fica à esquerda (margin-right: auto) e avisa com a cor de alerta ao passar o mouse. */
+.danger-button { margin-right: auto; }
+.danger-button:hover { color: var(--offline); border-color: var(--offline); }
+.danger-button[hidden] { display: none; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 4px; }
+.primary-button, .secondary-button { padding: 10px 18px; font-weight: 600; border-radius: 999px; cursor: pointer; }
+.primary-button { color: var(--on-primary); border: 1px solid var(--primary); background: var(--primary); }
+.primary-button:hover { border-color: var(--primary-hover); background: var(--primary-hover); }
+.secondary-button { color: var(--ink); border: 1px solid var(--control-line); background: transparent; }
+
+/* Rodapé da página. */
+.page-footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 32px; padding-top: 16px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+
+/* ---------- Tablet e celular ---------- */
+/* Até 1100px: margens menores e o histórico deixa de ser coluna lateral para virar folha. */
+@media (max-width: 1100px) {
+  .app { padding: 0 24px 32px; }
+  .layout.has-details { grid-template-columns: minmax(0, 1fr); }
+
+  /* O histórico vira uma folha em tela cheia (position: fixed sobre tudo). O cabeçalho fica grudado no
+     topo ao rolar; body.sheet-open trava a rolagem da página de trás. */
+  .details { position: fixed; inset: 0; z-index: 20; max-height: none; padding: 20px 20px 32px; border: 0; border-radius: 0; animation-name: sheet-in; }
+  .details.closing { animation-name: sheet-out; }
+  .details-head { position: sticky; top: -20px; z-index: 1; margin: -20px -20px 16px; padding: 20px; background: var(--card); border-bottom: 1px solid var(--line); }
+  .chart-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.sheet-open { overflow: hidden; }
+}
+
+/* Até 760px (celular): tudo em coluna única, fontes e espaçamentos menores. */
+@media (max-width: 760px) {
+  .brand-title .eyebrow { display: none; }
+  .app { padding: 0 16px 28px; }
+  .topbar { min-height: 72px; flex-wrap: wrap; gap: 0 10px; }
+  .brand { min-width: 0; }
+  .topbar-actions { margin-left: auto; }
+  /* As abas passam para uma linha própria, com os dois botões dividindo a largura. */
+  .view-tabs { order: 3; flex: 0 0 100%; margin: 0 0 14px; }
+  .view-tab { flex: 1; justify-content: center; height: 38px; }
+  .brand { gap: 14px; }
+  .logo { width: 96px; height: 34px; }
+  .brand-divider { height: 28px; }
+  h1 { font-size: 16px; letter-spacing: 2px; }
+  .stats { gap: 8px; margin-bottom: 16px; }
+  .stat { padding: 14px; border-radius: var(--radius-sm); }
+  .stat-row { margin-top: 2px; }
+  .stat-label { font-size: 10px; letter-spacing: 2px; }
+  .stat strong { font-size: 38px; }
+  .stat small { display: none; }
+  .panel { padding: 16px; }
+  .panel-head { align-items: stretch; flex-direction: column; margin-bottom: 14px; }
+  .panel-controls { justify-content: space-between; }
+  .panel-controls .select-field { flex: 1; }
+  .panel-controls .select-field select { width: 100%; }
+  .updated-at { display: none; }
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .chips { justify-content: stretch; }
+  .chip { flex: 1; }
+
+  /* Cada host vira um card organizado em áreas. O cabeçalho da tabela some e cada célula mostra seu
+     próprio rótulo (data-label, via ::before). grid-template-areas desenha o card: nome/status, CPU/mem/disco, etc. */
+  .host-table-wrap { overflow: visible; }
+  .host-table, .host-table tbody { display: block; }
+  .host-table thead { display: none; }
+  .host-table tbody { display: grid; gap: 10px; }
+  .host-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "host host status"
+      "cpu mem disk"
+      "net net uptime"
+      "last last last";
+    gap: 14px 12px;
+    align-items: center;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--field);
+    /* No celular o card tem fundo próprio (--field); o pulso de alerta precisa partir dessa cor. */
+    --alert-base: var(--field);
+  }
+  .host-table tbody tr.selected { border-color: var(--accent); background: var(--selected); }
+  .host-table td { display: block; min-width: 0; padding: 0; border: 0; }
+  .host-table td.c-host { grid-area: host; }
+  .host-table td.c-status { grid-area: status; justify-self: end; }
+  .status-stack { align-items: flex-end; }
+  .host-table td.c-cpu { grid-area: cpu; }
+  .host-table td.c-mem { grid-area: mem; }
+  .host-table td.c-disk { grid-area: disk; }
+  .host-table td.c-net { grid-area: net; }
+  .host-table td.c-uptime { grid-area: uptime; }
+  .host-table td.c-last { grid-area: last; }
+  .host-table td.c-cpu::before, .host-table td.c-mem::before, .host-table td.c-disk::before, .host-table td.c-net::before, .host-table td.c-uptime::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .metric { max-width: none; }
+  .net { display: flex; gap: 24px; font-size: 14px; }
+  .last-contact { font-size: 12px; }
+
+  .host-table tbody tr.group-header { display: block; padding: 0; border: 0; background: transparent; }
+  .host-table tbody .group-header td { padding: 14px 2px 2px; }
+  .pagination { flex-direction: column; align-items: stretch; }
+  .pagination div { justify-content: space-between; }
+
+  /* Dispositivos no celular: cada linha vira um card, como os hosts, mas com áreas próprias:
+     nome e status em cima; resposta e "desde" no meio; servidor embaixo. Cada célula mostra seu
+     rótulo (data-label). A regra vem depois da dos hosts, com a mesma força, e por isso vence. */
+  .device-panel .panel-controls { justify-content: space-between; }
+  .device-table tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "dev dstatus"
+      "dresp dsince"
+      "dserver dserver";
+  }
+  /* O cabeçalho de bloco não é um card: ocupa a largura toda, sem borda nem fundo de card. */
+  .device-table tbody tr.device-group-row { display: block; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .host-table tbody .device-group-row td { display: block; padding: 14px 2px 2px; }
+  .host-table td.c-dev { grid-area: dev; }
+  .host-table td.c-dstatus { grid-area: dstatus; justify-self: end; }
+  .host-table td.c-dresp { grid-area: dresp; }
+  .host-table td.c-dsince { grid-area: dsince; }
+  .host-table td.c-dserver { grid-area: dserver; }
+  .host-table td.c-dresp::before, .host-table td.c-dsince::before, .host-table td.c-dserver::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .chart-stack { grid-template-columns: 1fr; }
+  .chart-wrap { height: 190px; }
+  .page-footer { flex-direction: column; gap: 4px; }
+}
+
+/* ---------- Botão de apresentação e modo apresentação (TV) ---------- */
+/* Botões do topo (Apresentação e tema) e o estilo de botão em pílula usado também nos controles da TV. */
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+.pill-button { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; color: var(--ink); font-size: 13px; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; background: var(--card); cursor: pointer; }
+.pill-button:hover { border-color: var(--control-line); }
+.pill-button.active { color: var(--on-primary); border-color: var(--primary); background: var(--primary); }
+
+/* Com o modo TV ativo, o painel normal some e a página não rola. */
+body.tv-active { overflow: hidden; }
+body.tv-active .app { display: none; }
+
+/* Camada de tela cheia (position: fixed, z-index alto) por cima de tudo. Espaçamentos em vh/vw para
+   acompanhar o tamanho da TV. O cursor fica oculto (cursor: none) e volta com a classe .awake (ver tv.js). */
+.tv { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 2vh; padding: 2.2vh 2.5vw 2.5vh; background: var(--bg); cursor: none; }
+.tv.awake { cursor: default; }
+.tv[hidden] { display: none; }
+
+/* Cabeçalho da TV: marca, indicadores grandes, relógio e botões. clamp(mín, ideal, máx) faz o tamanho
+   crescer com a largura da tela, sem passar dos limites. */
+.tv-head { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 2vw; padding-bottom: 2vh; border-bottom: 1px solid var(--line); }
+.tv-brand { display: flex; align-items: center; gap: 1.4vw; }
+.tv-brand .logo { width: clamp(110px, 9vw, 190px); height: auto; }
+.tv-brand h1 { font-size: clamp(16px, 1.5vw, 28px); }
+.tv-kpis { display: flex; align-items: stretch; justify-content: center; gap: clamp(20px, 3.5vw, 64px); }
+.tv-kpi { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; }
+.tv-kpi span { color: var(--muted); font-size: clamp(10px, 0.85vw, 16px); font-weight: 600; letter-spacing: 0.22em; text-align: center; text-transform: uppercase; }
+.tv-kpi strong { color: var(--ink); font-family: var(--font); font-size: clamp(40px, 4.6vw, 88px); font-weight: 500; line-height: 1; font-variant-numeric: lining-nums; }
+.tv-kpi-online strong { color: var(--online); }
+.tv-kpi-offline strong { color: var(--offline); }
+.tv-kpi-warn strong { color: var(--accent-text); }
+/* Indicador de dispositivos fora do ar: o display do .tv-kpi anularia o atributo hidden, então ele é
+   reforçado aqui. O rótulo é longo e pode quebrar em duas linhas (max-width) sem alargar o cabeçalho.
+   Com a contagem maior que zero (classe "alert", posta pelo tv.js) o número usa a cor de alerta. */
+.tv-kpi-devices[hidden] { display: none; }
+/* Com o quinto indicador visível, o cabeçalho ficaria mais largo que a tela em monitores de 1366px e
+   empurraria a grade de cartões para fora. Por isso a grade da TV tem coluna que pode encolher
+   (minmax(0, 1fr)), os indicadores podem ficar mais estreitos (min-width: 0) e o espaço entre eles diminui. */
+.tv { grid-template-columns: minmax(0, 1fr); }
+.tv-head, .tv-kpis { min-width: 0; }
+.tv-kpis:has(.tv-kpi-devices:not([hidden])) { gap: clamp(8px, 1.2vw, 40px); }
+.tv-kpi-devices { max-width: 14em; text-align: center; }
+.tv-kpi-devices.alert strong { color: var(--offline); }
+.tv-meta { display: grid; justify-items: end; gap: 2px; }
+.tv-meta #tv-clock { color: var(--ink); font-family: var(--font); font-size: clamp(34px, 3.6vw, 66px); font-weight: 500; line-height: 1; }
+.tv-meta #tv-date { color: var(--ink-soft); font-size: clamp(11px, 0.95vw, 18px); }
+.tv-meta .updated-at { font-size: clamp(10px, 0.8vw, 14px); }
+/* Botões da TV ficam transparentes até haver movimento (.awake), para não poluir a tela na parede. */
+.tv-actions { display: flex; gap: 12px; opacity: 0; transition: opacity 200ms ease; }
+.tv.awake .tv-actions { opacity: 1; }
+
+/* Tudo abaixo é medido em em: o JS escolhe o --tv-font para todos os hosts caberem na tela.
+   Como 1em = --tv-font, mudar essa variável escala cartões, textos e espaços juntos.
+   --tv-extra é a folga de altura que o JS soma a cada cartão quando sobra espaço. A rolagem existe
+   como reserva, mas a barra é escondida. As medidas (21em, 6.9em, 2.4em, 0.8em) espelham as constantes do tv.js. */
+.tv-body { min-height: 0; overflow-y: auto; font-size: var(--tv-font, 14px); scrollbar-width: none; }
+.tv-body::-webkit-scrollbar { display: none; }
+.tv-group h3 { display: flex; align-items: center; gap: 0.8em; height: 2.4em; margin: 0; color: var(--accent-text); font-size: 0.95em; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; }
+.tv-group h3 em { margin-left: auto; color: var(--muted); font-size: 0.85em; font-style: normal; letter-spacing: 0.1em; }
+.tv-group h3 span { padding: 0.1em 0.7em; color: var(--muted); font-size: 0.85em; letter-spacing: 0; border: 1px solid var(--line); border-radius: 999px; }
+.tv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(21em, 1fr)); gap: 0.8em; margin-bottom: 0.8em; }
+
+/* Cartão de cada máquina: três faixas (cabeçalho, barras, rodapé). Borda e fundo mudam conforme o estado:
+   offline (terracota), disco cheio (acento) e alerta (pulso de brilho). */
+.tv-tile { display: grid; grid-template-rows: auto 1fr auto; gap: 0.5em; height: calc(6.9em + var(--tv-extra, 0px)); padding: 0.7em 0.9em; overflow: hidden; border: 1px solid var(--line); border-radius: 0.8em; background: var(--card); }
+.tv-tile.offline { border-color: var(--offline); background: color-mix(in srgb, var(--offline) 11%, var(--card)); }
+.tv-tile.offline .tv-bars { opacity: 0.4; }
+.tv-tile.full { border-color: var(--accent-text); }
+@keyframes tv-alert-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 1.1em 0.1em color-mix(in srgb, var(--offline) 60%, transparent); }
+}
+.tv-tile.alert { border-color: var(--offline); animation: tv-alert-pulse 2s ease-in-out infinite; }
+/* Cartão de dispositivo: mesmas medidas do de máquina. Fora do ar = terracota (pulsa, via .alert);
+   sem leitura = apagado e sem pulso; no ar = padrão. */
+.tv-tile.device.down { border-color: var(--offline); background: color-mix(in srgb, var(--offline) 11%, var(--card)); }
+.tv-tile.device.down .tv-dot { background: var(--offline); }
+.tv-tile.device.unknown { opacity: 0.7; }
+.tv-tile.device.unknown .tv-dot { background: var(--muted); }
+.tv-flag-kind { color: var(--muted); }
+.tv-device-main { align-self: center; display: flex; align-items: baseline; justify-content: space-between; gap: 0.6em; }
+.tv-device-state { color: var(--online); font-size: 0.95em; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.tv-tile.device.down .tv-device-state { color: var(--offline); }
+.tv-tile.device.unknown .tv-device-state { color: var(--muted); }
+.tv-device-latency { color: var(--ink); font-family: var(--font); font-size: 1.4em; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.tv-tile-head { display: flex; align-items: center; gap: 0.6em; min-width: 0; }
+.tv-tile-head strong { flex: 1; min-width: 0; overflow: hidden; color: var(--ink); font-size: 1.1em; text-overflow: ellipsis; white-space: nowrap; }
+.tv-dot { flex: none; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--online); }
+.tv-tile.offline .tv-dot { background: var(--offline); }
+.tv-flag { flex: none; padding: 0.15em 0.6em; color: var(--accent-text); font-size: 0.62em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; white-space: nowrap; border: 1px solid currentColor; border-radius: 999px; }
+.tv-bars { align-self: center; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9em; align-items: end; }
+.tv-bar { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.25em 0.4em; }
+.tv-bar-label { color: var(--muted); font-size: 0.6em; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.tv-bar-value { justify-self: end; color: var(--ink); font-family: var(--font); font-size: 1.4em; font-weight: 600; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.tv-bar .meter { grid-column: 1 / -1; height: 0.3em; }
+.tv-foot { display: flex; justify-content: space-between; gap: 0.6em; overflow: hidden; color: var(--muted); font-size: 0.78em; white-space: nowrap; }
+.tv-empty { padding: 6em 0; color: var(--muted); text-align: center; font-size: 1.4em; }
+
+/* Celular não tem o botão de apresentação (a tela é pequena demais); em tablet o cabeçalho da TV reorganiza
+   e os indicadores passam para uma linha própria. */
+@media (max-width: 760px) { #tv-toggle { display: none; } }
+@media (max-width: 1100px) { .tv-head { grid-template-columns: 1fr auto; } .tv-kpis { grid-column: 1 / -1; order: 3; } }
+
+/* Quem pede menos movimento no sistema não vê as animações da interface. */
+@media (prefers-reduced-motion: reduce) {
+  .details, .details.closing, html.theme-fading .logo, .details.loading .chart-wrap::after { animation: none; }
+}
